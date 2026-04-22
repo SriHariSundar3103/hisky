@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-brand-primary: #111111;
+  --color-brand-accent: #FFD814;
+  --color-brand-hover: #F7CA00;
+  --color-brand-price: #B12704;
+  --color-brand-bg: #FFFFFF;
+  --color-brand-section: #F7F8FA;
+  --color-brand-border: #E6E6E6;
+}
+
+@layer base {
+  body {
+    @apply font-sans text-brand-primary bg-brand-bg antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold tracking-tight;
+  }
+}
+
+.nav-link {
+  @apply text-sm font-medium hover:text-brand-hover transition-colors;
+}
+
+.btn-primary {
+  @apply bg-brand-accent hover:bg-brand-hover text-brand-primary px-4 py-2 rounded font-medium transition-all active:scale-95;
+}
+
+.price-tag {
+  @apply text-brand-price font-bold;
+}
