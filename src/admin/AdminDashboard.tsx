@@ -1,18 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Navigate, Routes, Route } from 'react-router-dom';
-import { auth, onAuthStateChanged } from '../lib/firebase';
+import { auth, db, onAuthStateChanged, doc, getDoc } from '../lib/firebase';
+
 import AdminSidebar from './AdminSidebar';
 import DashboardOverview from './pages/DashboardOverview';
 import AddProduct from './pages/AddProduct';
 import ManageProducts from './pages/ManageProducts';
 import ManageCategories from './pages/ManageCategories';
 
-interface AdminUser {
-  email: string;
-  uid: string;
-}
+import { doc, getDoc, UserProfile } from '../../lib/firebase';
 
-const ADMIN_EMAIL = 'sri352006@gmail.com';
+interface AdminUser extends UserProfile {}
 
 const AdminDashboard: React.FC = () => {
   const [user, setUser] = useState<AdminUser | null>(null);
@@ -20,10 +18,19 @@ const AdminDashboard: React.FC = () => {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (currentUser?.email === ADMIN_EMAIL) {
-        setUser({ email: currentUser.email, uid: currentUser.uid });
-        setIsAdmin(true);
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (currentUser) {
+        const userRef = doc(db, 'users', currentUser.uid);
+        const userDoc = await getDoc(userRef);
+        
+        if (userDoc.exists()) {
+          const profileData = userDoc.data() as AdminUser;
+          setUser(profileData);
+          setIsAdmin(profileData.isAdmin || false);
+        } else {
+          setUser(null);
+          setIsAdmin(false);
+        }
       } else {
         setUser(null);
         setIsAdmin(false);

@@ -1458,30 +1458,28 @@ export default function App() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
-        // Handle User Profile Sync
+        // Fetch User Profile from Firestore
         const userRef = doc(db, 'users', user.uid);
         const userDoc = await getDoc(userRef);
         
-        if (!userDoc.exists()) {
-          const newUser = {
+        if (userDoc.exists()) {
+          const profileData = userDoc.data() as any;
+          setUser({ 
+            ...user, 
+            ...profileData,
+            isAdmin: profileData.isAdmin 
+          });
+        } else {
+          // Create basic profile (not admin by default)
+          await setDoc(userRef, {
             uid: user.uid,
             email: user.email,
-            displayName: user.displayName,
+            displayName: user.displayName || user.email,
             photoURL: user.photoURL,
-            isAdmin: user.email === 'sri352006@gmail.com',
+            isAdmin: false,
             createdAt: new Date().toISOString()
-          };
-          await setDoc(userRef, newUser);
-          setUser(newUser);
-        } else {
-          const data = userDoc.data();
-          // Force admin status for the specified email even if the doc exists
-          if (user.email === 'sri352006@gmail.com' && !data.isAdmin) {
-            await setDoc(userRef, { ...data, isAdmin: true }, { merge: true });
-            setUser({ ...user, ...data, isAdmin: true });
-          } else {
-            setUser({ ...user, ...data });
-          }
+          });
+          setUser({ ...user, isAdmin: false });
         }
       } else {
         setUser(null);
